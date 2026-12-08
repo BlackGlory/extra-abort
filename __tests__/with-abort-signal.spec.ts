@@ -3,6 +3,7 @@ import { withAbortSignal } from '@src/with-abort-signal.js'
 import { AbortController } from '@src/abort-controller.js'
 import { getErrorPromise } from 'return-style'
 import { passAsync } from '@blackglory/pass'
+import { setTimeout } from 'extra-timers'
 
 describe('withAbortSignal', () => {
   describe('signal is Falsy', () => {
@@ -47,7 +48,7 @@ describe('withAbortSignal', () => {
         const fn = () => Promise.resolve(value)
         const controller = new AbortController()
 
-        setTimeout(() => controller.abort(customReason), 500)
+        setTimeout(500, () => controller.abort(customReason))
         const result = await withAbortSignal(controller.signal, fn)
 
         expect(result).toBe(value)
@@ -61,7 +62,7 @@ describe('withAbortSignal', () => {
         const fn = () => Promise.reject(customError)
         const controller = new AbortController()
 
-        setTimeout(() => controller.abort(customReason), 500)
+        setTimeout(500, () => controller.abort(customReason))
         const err = await getErrorPromise(withAbortSignal(controller.signal, fn))
 
         expect(err).toBe(customError)
@@ -71,10 +72,10 @@ describe('withAbortSignal', () => {
     describe('signal is aborted before promise is resolved', () => {
       it('throws reason and fn is called', async () => {
         const customReason = new Error('custom reason')
-        const fn = vi.fn(() => new Promise(resolve => setTimeout(resolve, 1000)))
+        const fn = vi.fn(() => new Promise<void>(resolve => setTimeout(1000, resolve)))
         const controller = new AbortController()
 
-        setTimeout(() => controller.abort(customReason), 500)
+        setTimeout(500, () => controller.abort(customReason))
         const err = await getErrorPromise(withAbortSignal(controller.signal, fn))
 
         expect(err).toBe(customReason)
@@ -89,7 +90,7 @@ describe('withAbortSignal', () => {
         const fn = vi.fn(() => new Promise((_, reject) => reject(customError)))
         const controller = new AbortController()
 
-        setTimeout(() => controller.abort(customReason), 500)
+        setTimeout(500, () => controller.abort(customReason))
         const err = await getErrorPromise(withAbortSignal(controller.signal, fn))
 
         expect(err).toBe(customError)
