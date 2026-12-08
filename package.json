@@ -62,5 +62,8 @@
     "extra-timers": "^0.3.1",
     "iterable-operator": "^6.0.0",
     "justypes": "^4.5.0"
+  },
+  "allowScripts": {
+    "husky@4.3.8": true
   }
 }
